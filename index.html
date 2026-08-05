@@ -38,6 +38,10 @@
   main{padding:18px 16px 8px}
   .view-title{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
     color:var(--teal-dark);margin:2px 4px 14px}
+  .sectiondiv{display:flex;align-items:center;gap:10px;margin:22px 4px 12px}
+  .sectiondiv::before,.sectiondiv::after{content:"";flex:1;height:1px;background:var(--line)}
+  .sectiondiv span{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--up);white-space:nowrap}
 
   .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px 15px 14px;
     margin-bottom:12px;position:relative;transition:.18s;overflow:hidden}
@@ -118,7 +122,7 @@
 </head>
 <body>
   <header>
-    <div class="kicker">Foco lombar · L4-L5</div>
+    <div class="kicker">Fase 2 · Foco lombar L4-L5</div>
     <h1>Meu Treino</h1>
     <div class="stat">
       <div><b id="st-total">0</b><span>treinos feitos</span></div>
@@ -134,28 +138,30 @@
   <div id="toast"></div>
 
 <script>
+const CORE_EXERCISES = [
+  {id:'c_birddog', name:'Bird-dog (cão-pássaro)', reps:'3 × 8-10 / lado', sets:3, weighted:false, section:'core'},
+  {id:'c_sideplank', name:'Prancha lateral', reps:'3 × 20-30s / lado', sets:3, weighted:false, section:'core'},
+  {id:'c_deadbug', name:'Dead bug', reps:'3 × 8-10 / lado', sets:3, weighted:false, section:'core'},
+  {id:'c_pallof', name:'Pallof press', reps:'3 × 10 / lado', sets:3, weighted:false, section:'core'},
+];
 const WORKOUTS = {
-  A: { label:'Treino A', exercises:[
-    {id:'a_hipthrust', name:'Hip thrust', reps:'3 × 10-12', sets:3, weighted:true},
-    {id:'a_goblet', name:'Agachamento goblet até banco', reps:'3 × 10-12', sets:3, weighted:true},
-    {id:'a_rdl', name:'Stiff / RDL', reps:'3 × 8-10', sets:3, weighted:true},
-    {id:'a_row', name:'Remada apoiada no peito', reps:'3 × 10-12', sets:3, weighted:true},
-    {id:'a_abd', name:'Abdução de quadril', reps:'3 × 12-15', sets:3, weighted:true},
-    {id:'a_calf', name:'Panturrilha', reps:'3 × 12-15', sets:3, weighted:true},
+  A: { label:'Treino A2', exercises:[
+    {id:'a_hipthrust2', name:'Hip thrust unilateral (halter)', reps:'3 × 10-12 / lado', sets:3, weighted:true, section:'main'},
+    {id:'a_bulgaro', name:'Afundo búlgaro', reps:'3 × 8-10 / lado', sets:3, weighted:true, section:'main'},
+    {id:'a_rdlUni', name:'RDL unilateral com halteres', reps:'3 × 8-10 / lado', sets:3, weighted:true, section:'main'},
+    {id:'a_extensora', name:'Cadeira extensora (quadríceps)', reps:'3 × 12-15', sets:3, weighted:true, section:'main'},
+    {id:'a_abdCabo', name:'Abdução de quadril em pé (cabo)', reps:'3 × 12-15 / lado', sets:3, weighted:true, section:'main'},
+    {id:'a_calfUni', name:'Panturrilha unilateral', reps:'3 × 12-15 / lado', sets:3, weighted:true, section:'main'},
+    ...CORE_EXERCISES,
   ]},
-  B: { label:'Treino B', exercises:[
-    {id:'b_chest', name:'Supino máquina / Chest press', reps:'3 × 10-12', sets:3, weighted:true},
-    {id:'b_pull', name:'Puxada alta (pulldown)', reps:'3 × 10-12', sets:3, weighted:true},
-    {id:'b_backext', name:'Extensão lombar 45°', reps:'3 × 12', sets:3, weighted:true},
-    {id:'b_press', name:'Desenvolvimento sentado', reps:'3 × 10-12', sets:3, weighted:true},
-    {id:'b_unirow', name:'Remada unilateral', reps:'3 × 10-12', sets:3, weighted:true},
-    {id:'b_arms', name:'Bíceps + Tríceps (opcional)', reps:'2 × 12', sets:2, weighted:true},
-  ]},
-  Core: { label:'Core', exercises:[
-    {id:'c_birddog', name:'Bird-dog (cão-pássaro)', reps:'3 × 8-10 / lado', sets:3, weighted:false},
-    {id:'c_sideplank', name:'Prancha lateral', reps:'3 × 20-30s / lado', sets:3, weighted:false},
-    {id:'c_curlup', name:'Curl-up modificado', reps:'3 × 6-8', sets:3, weighted:false},
-    {id:'c_pallof', name:'Pallof press', reps:'3 × 10 / lado', sets:3, weighted:false},
+  B: { label:'Treino B2', exercises:[
+    {id:'b_inclineDb', name:'Supino inclinado com halteres', reps:'3 × 10-12', sets:3, weighted:true, section:'main'},
+    {id:'b_pullSup', name:'Puxada supinada', reps:'3 × 10-12', sets:3, weighted:true, section:'main'},
+    {id:'b_backext', name:'Extensão lombar 45°', reps:'3 × 12', sets:3, weighted:true, section:'main'},
+    {id:'b_pressDb', name:'Desenvolvimento com halteres sentado', reps:'3 × 10-12', sets:3, weighted:true, section:'main'},
+    {id:'b_armSuperset', name:'Rosca direta + Tríceps corda (superset)', reps:'3 × 10 cada', sets:3, weighted:true, section:'main'},
+    {id:'b_unirowDb', name:'Remada unilateral com halter', reps:'3 × 10-12 / lado', sets:3, weighted:true, section:'main'},
+    ...CORE_EXERCISES,
   ]},
 };
 const KEY='gym:v1';
@@ -179,7 +185,7 @@ const Store={
     try{ localStorage.removeItem(KEY); }catch(e){}
   }
 };
-const NAV=[['A','Treino A','A'],['B','Treino B','B'],['Core','Core','C'],['Hist','Histórico','◷']];
+const NAV=[['A','Treino A','A'],['B','Treino B','B'],['Hist','Histórico','◷']];
 
 let state={lastWeights:{}, sessions:[], draft:{}};
 let tab='A';        // A | B | Core | Hist
@@ -246,7 +252,12 @@ function renderMain(){
   if(tab==='Hist'){ m.innerHTML=renderHistory(); return; }
   const w=WORKOUTS[tab];
   let h=`<div class="view-title">${w.label} · marque cada série</div>`;
+  let coreHeaderShown=false;
   w.exercises.forEach(ex=>{
+    if(ex.section==='core' && !coreHeaderShown){
+      coreHeaderShown=true;
+      h+=`<div class="sectiondiv"><span>Core · faça também hoje</span></div>`;
+    }
     const e=getEntry(tab,ex.id);
     const done=e.setsDone>=ex.sets;
     let pills='';
@@ -283,7 +294,7 @@ function renderHistory(){
         li+=`<div class="li"><span>${it.name}</span><span>${val}</span></div>`;
       });
       h+=`<div class="sess"><div class="sess-head"><span class="sdate">${ds}</span>
-        <span class="badge">${WORKOUTS[s.workout].label}</span></div>${li}</div>`;
+        <span class="badge">${(WORKOUTS[s.workout]&&WORKOUTS[s.workout].label)||s.workout}</span></div>${li}</div>`;
     });
   } else {
     const weighted=Object.values(exById).filter(e=>e.weighted);
